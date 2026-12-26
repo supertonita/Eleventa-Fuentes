@@ -88,8 +88,10 @@
     .btn-limpiar-memoria-top:active { background: #7f0000; }
 
     .ticket-tabs-bar { background: #d0d7e1; padding: 3px 8px 0 8px; display: flex; gap: 4px; align-items: center; overflow-x: auto; }
-    .tab-ticket { background: #b8c4d3; border-bottom: none; border-radius: 10px 10px 5px 5px; padding: 4px 10px; cursor: pointer; font-weight: bold; color: #333; display: flex; align-items: center; gap: 6px; }
+    .tab-ticket { background: #b8c4d3; border-bottom: none; border-radius: 10px 10px 5px 5px; padding: 4px 10px; cursor: pointer; font-weight: bold; color: #333; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
     .tab-ticket.active { background: #fff; color: var(--accent-blue); border-bottom: 1px solid #fff; margin-bottom: -1px; }
+    .tab-ticket.pendiente-cocina { border-top: 3px solid #ea580c; }
+    .tab-ticket.listo-cocina { border-top: 3px solid #16a34a; }
     .btn-close-tab { background: transparent; border: none; font-weight: bold; color: #a00; cursor: pointer; margin-left: 4px; font-size: 12px; }
     .btn-new-ticket { background: #28a745; color: #fff; border: none; border-radius: 15px; padding: 4px 10px; font-weight: bold; cursor: pointer; font-size: 11px; }
 
@@ -291,7 +293,7 @@
       <div class="ticket-tabs-bar" id="ticketTabsContainer"></div>
 
       <div class="title-bar-dark">
-        <span>VENTA - Ticket Actual (<span id="lblActiveTicketName">Ticket 1</span>)</span>
+        <span>VENTA - Ticket Actual (<span id="lblActiveTicketName">Ticket 1</span>) <span id="lblEstadoCocinaTicket" style="margin-left:8px;"></span></span>
         <div style="display: flex; gap: 6px;">
           <button class="btn-new-ticket" style="background:#28a745;" onclick="abrirModalPagoLuz()">⚡ Pago de Luz</button>
           <button class="btn-new-ticket" style="background:#007bff;" onclick="abrirBuscadorModal()">🔍 Buscar Producto (F11)</button>
@@ -331,7 +333,7 @@
       <footer>
         <div>
           <div style="color: #1f497d; font-weight: bold; font-size: 14px;"><span id="totalItemsCount">0</span> Productos en la venta.</div>
-          <div id="indicadorCocinaCart" style="font-size: 11px; color: #b45309; font-weight: bold; display: none;">Contiene productos de Cocina (pedirá Nombre y Apellido en F12)</div>
+          <div id="indicadorCocinaCart" style="font-size: 11px; color: #b45309; font-weight: bold; display: none;">Contiene productos de Cocina (pedirá Nombre y Apellido en F12 · F4 guarda pendiente)</div>
         </div>
 
         <div style="display: flex; align-items: center; gap: 15px;">
@@ -355,12 +357,13 @@
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
           <button id="btnActivarTimbreKDS" class="kds-pill-btn kds-sound-off" onclick="activarYProbarTimbreCocina()">🔕 Activar Timbre</button>
           <button class="kds-pill-btn" style="background: #334155; color: #fff;" onclick="reproducirTimbreCocina()">🔔 Probar Sonido</button>
+          <button class="kds-pill-btn" style="background: #0f766e; color: #fff;" onclick="refrescarOrdenesCocinaSinRecargar(true)">↻ Sincronizar Órdenes</button>
           <button id="btnEntrarKiosk" class="kds-pill-btn" style="background: #2563eb; color: #fff;" onclick="toggleModoSoloCocina(true)">⛶ Solo Cocina</button>
           <button id="btnSalirKiosk" class="kds-pill-btn" style="background: #475569; color: #fff; display: none;" onclick="toggleModoSoloCocina(false)">↩ Mostrar Menú POS</button>
         </div>
       </div>
       <div class="kds-board">
-        <p style="font-size: 12px; color: #94a3b8;">Orden 1 fija a la izquierda · Nuevas órdenes entran siempre a la derecha · Si hay música de fondo, el aviso dispara tono + voz clara en la bocina</p>
+        <p style="font-size: 12px; color: #94a3b8;">Orden 1 fija a la izquierda · Nuevas órdenes entran siempre a la derecha · Sincronización en vivo sin recargar la página</p>
         <div id="kdsOrdersGrid" class="kds-grid"></div>
       </div>
     </section>
@@ -436,7 +439,7 @@
 
       <div id="prodCatalogoSubView" style="display: flex; flex-direction: column; flex: 1; padding: 15px;">
         <div style="margin-bottom: 10px; display: flex; gap: 10px;">
-          <input type="text" id="searchProdTable" placeholder="Buscar producto por nombre o código..." oninput="renderTablaCatalogo()" style="padding: 5px; width: 320px;">
+          <input type="text" id="searchProdTable" placeholder="Buscar producto por nombre o código..." autocomplete="off" oninput="renderTablaCatalogo()" style="padding: 5px; width: 320px;">
         </div>
         <div class="table-container">
           <table>
@@ -521,7 +524,7 @@
     <section id="historialView" class="view-section">
       <div class="title-bar-dark">HISTORIAL DE TICKETS Y VISTA PREVIA</div>
       <div class="sub-menu-bar">
-        <label><b>Buscar Folio / Nombre:</b> <input type="text" id="searchHistorialInput" placeholder="Ej: TK-000001..." oninput="filtrarHistorialTickets()" style="padding: 2px 5px;"></label>
+        <label><b>Buscar Folio / Nombre:</b> <input type="text" id="searchHistorialInput" placeholder="Ej: TK-000001..." autocomplete="off" oninput="filtrarHistorialTickets()" style="padding: 2px 5px;"></label>
         <label><b>Fecha:</b> <input type="date" id="searchHistorialFecha" onchange="filtrarHistorialTickets()" style="padding: 2px 5px;"></label>
         <button id="btnBuscarHistorialNube" class="op-btn" style="background:#dbe8f6; border-color:#1d528d; color:#1d528d;" onclick="cargarVentasDesdeFirebase(true)">☁️ Buscar en Nube</button>
       </div>
@@ -626,6 +629,7 @@
               <label>Rol de Usuario:</label>
               <select id="uRol" onchange="actualizarPermisosUI()">
                 <option value="cajero">Cajero / Operador</option>
+                <option value="cocina">Cocina (Tablet)</option>
                 <option value="admin">Administrador</option>
               </select>
             </div>
@@ -724,7 +728,7 @@
   <div class="modal-overlay" id="buscadorModal">
     <div class="card-dialog" style="width: 650px;">
       <h2>🔍 Buscador de Productos (Teclas ↑/↓ y ENTER)</h2>
-      <input type="text" id="searchBuscadorInput" name="buscar_prod_9482" placeholder="Escribe..." autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="filtrarBuscadorModal()" style="width:100%; padding:8px; margin-bottom:10px; font-size:14px;">
+      <input type="search" id="searchBuscadorInput" name="pos_search_none" placeholder="Escribe..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" data-1p-ignore onfocus="this.value=''" oninput="filtrarBuscadorModal()" style="width:100%; padding:8px; margin-bottom:10px; font-size:14px;">
       <div style="max-height: 320px; overflow-y: auto;" class="table-container">
         <table><thead><tr><th>Código</th><th>Descripción</th><th>Depto</th><th>Precio</th><th>Existencia</th></tr></thead><tbody id="buscadorModalTableBody"></tbody></table>
       </div>
@@ -810,6 +814,7 @@
       <div class="cobro-sidebar">
         <button id="btnCobroF1" class="op-btn" style="background: #dbe8f6; border-color: #1d528d; padding:7px;" onclick="ejecutarCobroInteligente(true)">🖨️ F1 - Cobrar e Imprimir</button>
         <button id="btnCobroF2" class="op-btn" style="padding:7px;" onclick="ejecutarCobroInteligente(false)">⚡ F2 - Cobrar sin Imprimir</button>
+        <button id="btnCobroF4Pendiente" class="op-btn" style="background: #fff7ed; border-color: #ea580c; color: #c2410c; padding:7px;" onclick="guardarPedidoPendienteCocinaF4()">🍳 F4 - Pendiente Cocina</button>
         <button class="op-btn" style="margin-top: auto;" onclick="cerrarModalCobro()">🚫 ESC - Cancelar</button>
       </div>
     </div>
@@ -825,7 +830,8 @@
     let activeTicketId = tickets[0].id;
 
     let usuarios = [
-      { id: "francisco_reyes", nombre: "FRANCISCO REYES", pass: "1234", rol: "admin", cajaAsignada: "Caja 1", permisos: {ventas:true, productos:true, historial:true, corte:true, reportes:true, usuarios:true, config:true} }
+      { id: "francisco_reyes", nombre: "FRANCISCO REYES", pass: "1234", rol: "admin", cajaAsignada: "Caja 1", permisos: {ventas:true, productos:true, historial:true, corte:true, reportes:true, usuarios:true, config:true} },
+      { id: "cocina", nombre: "COCINA", pass: "1234", rol: "cocina", cajaAsignada: "Caja 1", permisos: {ventas:false, productos:false, historial:false, corte:false, reportes:false, usuarios:false, config:false} }
     ];
 
     let departamentos = JSON.parse(localStorage.getItem('pos_deptos_fuentes') || '["Cocina", "Abarrotes", "Bebidas", "Carnes", "Lácteos"]');
@@ -834,7 +840,8 @@
       localStorage.setItem('pos_deptos_fuentes', JSON.stringify(departamentos));
     }
 
-    let productos = JSON.parse(localStorage.getItem('pos_productos_cache_fuentes') || "[]");
+    let productosCacheCompleta = JSON.parse(localStorage.getItem('pos_productos_cache_fuentes') || "[]");
+    let productos = [...productosCacheCompleta];
     let promociones = JSON.parse(localStorage.getItem('pos_promos_fuentes') || "[]");
     let promocionesCalendario = JSON.parse(localStorage.getItem('pos_promos_cal_fuentes') || "[]");
     let historialVentas = JSON.parse(localStorage.getItem('pos_historial_ventas_fuentes') || "[]");
@@ -849,6 +856,8 @@
     let kdsIdsConocidos = new Set((ordenesCocinaKDS || []).map(o => o.id));
     let kdsCargaInicialCompletada = false;
     let kdsUnsubscribeSnapshot = null;
+    let kdsPollIntervalId = null;
+    let kdsUltimoEventoMs = 0;
     let kdsRecienLlegadas = new Set();
     let kdsUltimaLlamadaPorId = {};
     let kdsConteoLlamadasPorId = {};
@@ -870,13 +879,27 @@
     let buscadorResultados = [];
     let buscadorSelectedIndex = 0;
     let usuarioActual = null;
+    let esUsuarioCocina = false;
     let cajaActualSeleccionada = "Caja 1";
     let ticketSeleccionadoPreview = null;
     let chartSalesBarInstance = null;
     let chartDeptosInstance = null;
     let totalCobroActual = 0;
 
-    // --- REDONDEO DE PESO VARIABLE A $0.05 HACIA ARRIBA ---
+    function esCajeroCocina(u) {
+      if (!u) return false;
+      return String(u.nombre || '').trim().toUpperCase() === 'COCINA' || String(u.rol || '').trim().toLowerCase() === 'cocina';
+    }
+
+    function aplicarFiltroCatalogoPorUsuario() {
+      if (esUsuarioCocina) {
+        productos = productosCacheCompleta.filter(p => esDepartamentoCocina(p.departamento));
+      } else {
+        productos = [...productosCacheCompleta];
+      }
+      renderTablaCatalogo();
+    }
+
     function redondearArribaCincoCentavos(monto) {
       const exacto = Math.round(Number(monto || 0) * 10000) / 10000;
       return Math.ceil(exacto * 20 - 1e-9) / 20;
@@ -905,7 +928,6 @@
       return { itemsAplicados, subtotal, total: Math.max(0, subtotal), count };
     }
 
-    // --- FUNCIÓN LIMPIAR MEMORIA (ANTI-COLAPSO F1 / F2 / F9) ---
     function calcularUsoLocalStorageKB() {
       let bytes = 0;
       for (let i = 0; i < localStorage.length; i++) {
@@ -924,10 +946,10 @@
 
     function setBotonesCobroBloqueados(bloqueado) {
       cobroEnProceso = bloqueado;
-      const b1 = document.getElementById('btnCobroF1');
-      const b2 = document.getElementById('btnCobroF2');
-      if (b1) b1.disabled = bloqueado;
-      if (b2) b2.disabled = bloqueado;
+      ['btnCobroF1', 'btnCobroF2', 'btnCobroF4Pendiente'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) btn.disabled = bloqueado;
+      });
     }
 
     function limpiarMemoriaPOS(opts = {}) {
@@ -965,7 +987,7 @@
       actualizarIndicadorMemoriaPOS();
 
       if (!silencioso) {
-        const detalle = recortadosHist > 0 ? ` (-${recortadosHist} tickets en caché)` : ' (lista para F1/F2)';
+        const detalle = recortadosHist > 0 ? ` (-${recortadosHist} tickets en caché)` : ' (lista para F1/F2/F4)';
         mostrarConfirmacionVisual(`Memoria limpiada${detalle}`, 'info');
         focusBarcode();
       }
@@ -977,7 +999,6 @@
       setBotonesCobroBloqueados(false);
     });
 
-    // --- MOTOR DE TIMBRE Y VOZ DE COCINA (BLUETOOTH) ---
     function inicializarContextoAudioKDS() {
       if (!kdsAudioCtx) {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1125,65 +1146,120 @@
       }
     }
 
-    function iniciarEscuchaTiempoRealCocina() {
-      if (kdsUnsubscribeSnapshot || !window.db || !window.onSnapshot || !window.collection) return;
+    function aplicarSnapshotCocina(remotas) {
+      let hayOrdenNuevaReal = false;
+      remotas.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
 
-      const refCocina = window.collection(window.db, "kitchen_orders");
-      kdsUnsubscribeSnapshot = window.onSnapshot(refCocina, (snapshot) => {
-        const remotas = [];
-        let hayOrdenNuevaReal = false;
-
-        snapshot.forEach(docSnap => {
-          const data = docSnap.data();
-          if (data && data.estado !== 'listo') {
-            remotas.push(data);
-            if (kdsCargaInicialCompletada && !kdsIdsConocidos.has(data.id)) {
-              hayOrdenNuevaReal = true;
-              kdsRecienLlegadas.add(data.id);
-              setTimeout(() => {
-                kdsRecienLlegadas.delete(data.id);
-                renderKDSOrders();
-              }, 8000);
-            }
-          }
-        });
-
-        remotas.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-
-        ordenesCocinaKDS = remotas;
-        kdsIdsConocidos = new Set(remotas.map(o => o.id));
-        guardarOrdenesCocinaLocal();
-        renderKDSOrders();
-
-        if (hayOrdenNuevaReal) {
-          reproducirTimbreCocina();
-          const ultima = remotas[remotas.length - 1];
-          mostrarConfirmacionVisual(`🔔 Nueva orden en Cocina: ${ultima ? ultima.clienteNombre : ''}`);
+      remotas.forEach(data => {
+        if (kdsCargaInicialCompletada && !kdsIdsConocidos.has(data.id)) {
+          hayOrdenNuevaReal = true;
+          kdsRecienLlegadas.add(data.id);
+          setTimeout(() => {
+            kdsRecienLlegadas.delete(data.id);
+            renderKDSOrders();
+          }, 8000);
         }
+      });
 
-        kdsCargaInicialCompletada = true;
+      ordenesCocinaKDS = remotas;
+      kdsIdsConocidos = new Set(remotas.map(o => o.id));
+      kdsUltimoEventoMs = Date.now();
+      guardarOrdenesCocinaLocal();
+      renderKDSOrders();
 
+      if (hayOrdenNuevaReal) {
+        reproducirTimbreCocina();
+        const ultima = remotas[remotas.length - 1];
+        mostrarConfirmacionVisual(`🔔 Nueva orden en Cocina: ${ultima ? ultima.clienteNombre : ''}`);
+      }
+      kdsCargaInicialCompletada = true;
+    }
+
+    async function refrescarOrdenesCocinaSinRecargar(manual = false) {
+      if (!window.db || !window.getDocs || !window.collection) return;
+      try {
+        const snap = await window.getDocs(window.collection(window.db, "kitchen_orders"));
+        const remotas = [];
+        snap.forEach(docSnap => {
+          const data = docSnap.data();
+          if (data && data.estado !== 'listo') remotas.push({ id: docSnap.id, ...data });
+        });
+        aplicarSnapshotCocina(remotas);
         const badgeLive = document.getElementById('kdsLiveStatusBadge');
         if (badgeLive) {
           badgeLive.innerText = '● CONECTADO EN VIVO';
           badgeLive.style.color = '#34d399';
         }
-      }, (err) => {
-        console.warn("Error en listener tiempo real cocina:", err);
-        const badgeLive = document.getElementById('kdsLiveStatusBadge');
-        if (badgeLive) {
-          badgeLive.innerText = '● RECONECTANDO...';
-          badgeLive.style.color = '#fbbf24';
-        }
-      });
+        if (manual) mostrarConfirmacionVisual('Órdenes de cocina actualizadas', 'info');
+      } catch (err) {
+        console.warn('Error al refrescar órdenes de cocina:', err);
+      }
     }
+
+    function iniciarEscuchaTiempoRealCocina() {
+      if (!window.db || !window.onSnapshot || !window.collection) return;
+
+      if (!kdsUnsubscribeSnapshot) {
+        const refCocina = window.collection(window.db, "kitchen_orders");
+        kdsUnsubscribeSnapshot = window.onSnapshot(refCocina, (snapshot) => {
+          const remotas = [];
+          snapshot.forEach(docSnap => {
+            const data = docSnap.data();
+            if (data && data.estado !== 'listo') {
+              remotas.push({ id: docSnap.id, ...data });
+            }
+          });
+          aplicarSnapshotCocina(remotas);
+
+          const badgeLive = document.getElementById('kdsLiveStatusBadge');
+          if (badgeLive) {
+            badgeLive.innerText = '● CONECTADO EN VIVO';
+            badgeLive.style.color = '#34d399';
+          }
+        }, (err) => {
+          console.warn("Error en listener tiempo real cocina:", err);
+          const badgeLive = document.getElementById('kdsLiveStatusBadge');
+          if (badgeLive) {
+            badgeLive.innerText = '● RECONECTANDO...';
+            badgeLive.style.color = '#fbbf24';
+          }
+          refrescarOrdenesCocinaSinRecargar(false);
+        });
+      }
+
+      if (!kdsPollIntervalId) {
+        kdsPollIntervalId = setInterval(() => {
+          if (!esUsuarioCocina && !document.getElementById('kdsView')?.classList.contains('active')) return;
+          if (document.hidden) return;
+          const badgeLive = document.getElementById('kdsLiveStatusBadge');
+          const desconectado = badgeLive && badgeLive.innerText.includes('RECONECTANDO');
+          const sinEventoReciente = (Date.now() - kdsUltimoEventoMs) > 25000;
+          if (desconectado || sinEventoReciente) {
+            refrescarOrdenesCocinaSinRecargar(false);
+          }
+        }, 25000);
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && (esUsuarioCocina || document.getElementById('kdsView')?.classList.contains('active'))) {
+        refrescarOrdenesCocinaSinRecargar(false);
+      }
+    });
+
+    window.addEventListener('online', () => {
+      if (esUsuarioCocina || document.getElementById('kdsView')?.classList.contains('active')) {
+        refrescarOrdenesCocinaSinRecargar(false);
+      }
+    });
 
     function esDepartamentoCocina(depto) {
       return String(depto || '').trim().toLowerCase() === 'cocina';
     }
 
     function obtenerItemsCocinaDeCart(cart) {
-      return (cart || []).filter(item => esDepartamentoCocina(item.departamento));
+      if (!Array.isArray(cart)) return [];
+      return cart.filter(item => item && esDepartamentoCocina(item.departamento));
     }
 
     function mostrarConfirmacionVisual(mensaje, tipo = 'ok') {
@@ -1267,10 +1343,11 @@
         fecha: ventaObj.fecha,
         timestamp: Date.now(),
         estado: 'pendiente',
+        pagado: true,
         items: itemsCocina.map(i => ({
           codigo: obtenerPrimerCodigo(i.codigo),
-          descripcion: i.descripcion,
-          cantidad: i.cantidad,
+          descripcion: i.descripcion || 'Producto Cocina',
+          cantidad: Number(i.cantidad || 1),
           unidad: i.unidad || 'PZA',
           departamento: i.departamento || 'Cocina'
         }))
@@ -1329,15 +1406,17 @@
         else if (min >= 5) timerClase = 'kds-timer-warn';
 
         const servicioTxt = order.tipoServicio === 'llevar' ? 'PARA LLEVAR' : 'PARA COMER AQUÍ';
+        const estadoPagoTxt = order.pendientePago || order.pagado === false ? ' · SIN PAGAR' : '';
         const esNueva = kdsRecienLlegadas.has(order.id);
         const nombreSeguro = String(order.clienteNombre || 'Cliente').replace(/'/g, "\\'");
         const vecesLlamado = kdsConteoLlamadasPorId[order.id] || 0;
         const labelLlamar = vecesLlamado > 0 ? `Llamar Cliente (${vecesLlamado})` : 'Llamar Cliente';
+        const itemsSeguros = Array.isArray(order.items) ? order.items : [];
 
         return `
           <div class="kds-card ${esNueva ? 'kds-card-nueva' : ''}">
             <div class="kds-card-head">
-              <span style="font-weight: 800; color: #fb923c; font-size: 15px; letter-spacing: 0.03em;">${servicioTxt}</span>
+              <span style="font-weight: 800; color: #fb923c; font-size: 15px; letter-spacing: 0.03em;">${servicioTxt}${estadoPagoTxt}</span>
               <span class="kds-timer ${timerClase}" data-ts="${order.timestamp || ahora}">${tiempoTxt}</span>
             </div>
             <div class="kds-card-body">
@@ -1346,13 +1425,13 @@
                 <div class="kds-cliente-nombre">${order.clienteNombre}</div>
               </div>
               <div>
-                ${order.items.map(item => `
+                ${itemsSeguros.map(item => `
                   <div class="kds-item-row">
                     <div style="display:flex; align-items:center; gap:12px;">
                       <span class="kds-qty-badge">${item.cantidad}x</span>
                       <span style="font-weight:700; color:#f8fafc;">${item.descripcion}</span>
                     </div>
-                    <span style="color:#94a3b8; font-size:13px; font-weight:700;">${item.unidad}</span>
+                    <span style="color:#94a3b8; font-size:13px; font-weight:700;">${item.unidad || 'PZA'}</span>
                   </div>
                 `).join('')}
               </div>
@@ -1367,6 +1446,15 @@
     }
 
     async function marcarOrdenCocinaLista(ordenId) {
+      tickets.forEach(tk => {
+        if (tk.kdsId === ordenId) {
+          tk.estadoCocina = 'listo';
+        }
+      });
+      guardarTicketsEnMemoria();
+      renderTicketTabs();
+      renderCart();
+
       kdsIdsConocidos.delete(ordenId);
       kdsRecienLlegadas.delete(ordenId);
       delete kdsConteoLlamadasPorId[ordenId];
@@ -1424,10 +1512,11 @@
     function actualizarPermisosUI() {
       const rol = document.getElementById('uRol').value;
       const esAdmin = (rol === 'admin');
-      document.getElementById('permVentas').checked = true;
+      const esCocina = (rol === 'cocina');
+      document.getElementById('permVentas').checked = !esCocina;
       document.getElementById('permProductos').checked = esAdmin;
       document.getElementById('permHistorial').checked = esAdmin;
-      document.getElementById('permCorte').checked = true;
+      document.getElementById('permCorte').checked = !esCocina;
       document.getElementById('permReportes').checked = esAdmin;
       document.getElementById('permUsuarios').checked = esAdmin;
       document.getElementById('permConfig').checked = esAdmin;
@@ -1674,7 +1763,7 @@
     function aplicarPromocionesACart(cart) {
       const hoyYMD = obtenerFechaHoyYMD();
 
-      return cart.map(item => {
+      return (cart || []).map(item => {
         if (item.precioManual !== undefined) {
           return { ...item, precioAplicado: item.precioManual };
         }
@@ -1799,15 +1888,15 @@
           if (docSnap.data()) loadedProds.push(docSnap.data());
         });
 
-        const previosCount = productos.length;
+        const previosCount = productosCacheCompleta.length;
         const nuevosDetectados = loadedProds.filter(np =>
-          !productos.some(ep => obtenerPrimerCodigo(ep.codigo) === obtenerPrimerCodigo(np.codigo))
+          !productosCacheCompleta.some(ep => obtenerPrimerCodigo(ep.codigo) === obtenerPrimerCodigo(np.codigo))
         ).length;
 
         if (loadedProds.length > 0) {
-          productos = loadedProds;
-          localStorage.setItem('pos_productos_cache_fuentes', JSON.stringify(productos));
-          renderTablaCatalogo();
+          productosCacheCompleta = loadedProds;
+          localStorage.setItem('pos_productos_cache_fuentes', JSON.stringify(productosCacheCompleta));
+          aplicarFiltroCatalogoPorUsuario();
         }
 
         const usersSnap = await window.getDocs(window.collection(window.db, "usuarios"));
@@ -1822,6 +1911,9 @@
           } else {
             loadedUsers.push(usuarios[0]);
           }
+          if (!loadedUsers.some(u => esCajeroCocina(u))) {
+            loadedUsers.push(usuarios[1]);
+          }
           usuarios = loadedUsers;
           renderLoginUsers();
           renderTablaUsuarios();
@@ -1829,8 +1921,8 @@
 
         if (mostrarAvisoManual) {
           const msg = nuevosDetectados > 0
-            ? `Catálogo actualizado: +${nuevosDetectados} producto(s) nuevo(s) (${productos.length} total)`
-            : `Catálogo sincronizado (${productos.length} productos al día)`;
+            ? `Catálogo actualizado: +${nuevosDetectados} producto(s) nuevo(s) (${productos.length} visibles)`
+            : `Catálogo sincronizado (${productos.length} productos visibles)`;
           mostrarConfirmacionVisual(msg, "ok");
         } else if (previosCount === 0 && productos.length > 0) {
           mostrarConfirmacionVisual(`Catálogo cargado (${productos.length} productos)`);
@@ -1866,7 +1958,6 @@
       const checkFirebase = setInterval(() => {
         if (window.db && window.getDocs && window.collection && window.doc && window.getDoc) {
           clearInterval(checkFirebase);
-          sincronizarDatosCargaUnica(false);
           iniciarEscuchaTiempoRealCocina();
         }
       }, 200);
@@ -1887,7 +1978,7 @@
       }
     }
 
-    function validarLogin() {
+    async function validarLogin() {
       const uSel = document.getElementById('loginUser').value;
       const passIn = document.getElementById('loginPass').value;
       const cajaSel = document.getElementById('loginCajaNum').value;
@@ -1896,6 +1987,7 @@
       if (!uObj || uObj.pass !== passIn) return alert("Contraseña incorrecta.");
 
       usuarioActual = { ...uObj };
+      esUsuarioCocina = esCajeroCocina(usuarioActual);
       cajaActualSeleccionada = cajaSel;
 
       document.getElementById('lblCajeroName').innerText = `${usuarioActual.nombre}`;
@@ -1903,6 +1995,33 @@
       aplicarPermisosNavegacion();
 
       document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('loginPass').value = '';
+
+      iniciarEscuchaTiempoRealCocina();
+
+      if (esUsuarioCocina) {
+        if (productosCacheCompleta.length > 0) {
+          aplicarFiltroCatalogoPorUsuario();
+        } else if (window.db && window.getDocs && window.collection) {
+          try {
+            const prodsSnap = await window.getDocs(window.collection(window.db, "productos"));
+            const loadedProds = [];
+            prodsSnap.forEach(docSnap => { if (docSnap.data()) loadedProds.push(docSnap.data()); });
+            if (loadedProds.length > 0) {
+              productosCacheCompleta = loadedProds;
+              localStorage.setItem('pos_productos_cache_fuentes', JSON.stringify(productosCacheCompleta));
+            }
+          } catch (_) {}
+          aplicarFiltroCatalogoPorUsuario();
+        }
+        toggleModoSoloCocina(true);
+        switchNav('kdsView');
+        refrescarOrdenesCocinaSinRecargar(false);
+        mostrarConfirmacionVisual(`COCINA activa (${productos.length} productos de Cocina)`);
+        return;
+      }
+
+      sincronizarDatosCargaUnica(false);
 
       let turnoKey = `pos_turno_fuentes_${cajaActualSeleccionada.replace(/\s+/g, '_')}`;
       let turnoCaja = JSON.parse(localStorage.getItem(turnoKey) || 'null');
@@ -1913,27 +2032,27 @@
         document.getElementById('lblCajaActualTitulo').innerText = cajaActualSeleccionada;
         document.getElementById('aperturaCajaScreen').style.display = 'flex';
       }
-      document.getElementById('loginPass').value = '';
       mostrarConfirmacionVisual(`Turno listo: ${usuarioActual.nombre} (${cajaActualSeleccionada})`);
     }
 
     function aplicarPermisosNavegacion() {
       const p = usuarioActual.permisos || {};
       const esAdminGlobal = (usuarioActual.nombre === "FRANCISCO REYES" || usuarioActual.rol === 'admin');
+      const esCocina = esCajeroCocina(usuarioActual);
 
-      document.getElementById('navF1').style.display = (p.ventas !== false) ? 'flex' : 'none';
+      document.getElementById('navF1').style.display = (!esCocina && p.ventas !== false) ? 'flex' : 'none';
       document.getElementById('navKDS').style.display = 'flex';
-      document.getElementById('navF3').style.display = (p.productos || esAdminGlobal) ? 'flex' : 'none';
-      document.getElementById('navPromos').style.display = (p.productos || esAdminGlobal) ? 'flex' : 'none';
-      document.getElementById('navPromosCalendario').style.display = (p.productos || esAdminGlobal) ? 'flex' : 'none';
-      document.getElementById('navHistorial').style.display = (p.historial || esAdminGlobal) ? 'flex' : 'none';
-      document.getElementById('navCorte').style.display = (p.corte !== false) ? 'flex' : 'none';
-      document.getElementById('navReportes').style.display = (p.reportes || esAdminGlobal) ? 'flex' : 'none';
-      document.getElementById('navUsuarios').style.display = (p.usuarios || esAdminGlobal) ? 'flex' : 'none';
-      document.getElementById('navConfig').style.display = (p.config || esAdminGlobal) ? 'flex' : 'none';
+      document.getElementById('navF3').style.display = (!esCocina && (p.productos || esAdminGlobal)) ? 'flex' : 'none';
+      document.getElementById('navPromos').style.display = (!esCocina && (p.productos || esAdminGlobal)) ? 'flex' : 'none';
+      document.getElementById('navPromosCalendario').style.display = (!esCocina && (p.productos || esAdminGlobal)) ? 'flex' : 'none';
+      document.getElementById('navHistorial').style.display = (!esCocina && (p.historial || esAdminGlobal)) ? 'flex' : 'none';
+      document.getElementById('navCorte').style.display = (!esCocina && p.corte !== false) ? 'flex' : 'none';
+      document.getElementById('navReportes').style.display = (!esCocina && (p.reportes || esAdminGlobal)) ? 'flex' : 'none';
+      document.getElementById('navUsuarios').style.display = (!esCocina && (p.usuarios || esAdminGlobal)) ? 'flex' : 'none';
+      document.getElementById('navConfig').style.display = (!esCocina && (p.config || esAdminGlobal)) ? 'flex' : 'none';
 
       const btnMemoria = document.getElementById('btnLimpiarMemoriaTop');
-      if (btnMemoria) btnMemoria.style.display = 'inline-block';
+      if (btnMemoria) btnMemoria.style.display = esCocina ? 'none' : 'inline-block';
     }
 
     function iniciarTurnoCaja() {
@@ -1954,17 +2073,22 @@
 
     function cerrarSesion() {
       toggleModoSoloCocina(false);
+      esUsuarioCocina = false;
+      productos = [...productosCacheCompleta];
       switchNav('posView');
       document.getElementById('loginScreen').style.display = 'flex';
     }
 
     function switchNav(viewId) {
+      if (esUsuarioCocina && viewId !== 'kdsView') {
+        viewId = 'kdsView';
+      }
       document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
 
       document.getElementById(viewId).classList.add('active');
       if (viewId === 'posView') { document.getElementById('navF1').classList.add('active'); renderTicketTabs(); renderCart(); focusBarcode(); }
-      if (viewId === 'kdsView') { document.getElementById('navKDS').classList.add('active'); renderKDSOrders(); }
+      if (viewId === 'kdsView') { document.getElementById('navKDS').classList.add('active'); renderKDSOrders(); refrescarOrdenesCocinaSinRecargar(false); }
       if (viewId === 'productsView') { document.getElementById('navF3').classList.add('active'); mostrarSubVistaProd('catalogo'); }
       if (viewId === 'promosView') { document.getElementById('navPromos').classList.add('active'); renderTablaPromos(); }
       if (viewId === 'promosCalendarioView') { document.getElementById('navPromosCalendario').classList.add('active'); renderTablaPromosCalendario(); }
@@ -1981,14 +2105,33 @@
 
     function renderTicketTabs() {
       const container = document.getElementById('ticketTabsContainer');
-      container.innerHTML = tickets.map(t => `
-        <div class="tab-ticket ${t.id === activeTicketId ? 'active' : ''}" onclick="seleccionarTicket(${t.id})">
-          🛒 ${t.nombre} (${t.cart.length})
-          ${tickets.length > 1 ? `<button class="btn-close-tab" onclick="cerrarTicketTab(${t.id}, event)">×</button>` : ''}
-        </div>
-      `).join('');
+      container.innerHTML = tickets.map(t => {
+        const claseEstado = t.estadoCocina === 'listo'
+          ? 'listo-cocina'
+          : (t.enviadoCocina ? 'pendiente-cocina' : '');
+        const badgeEstado = t.estadoCocina === 'listo'
+          ? ' <span style="background:#16a34a;color:#fff;padding:1px 5px;border-radius:8px;font-size:10px;">LISTO</span>'
+          : (t.enviadoCocina ? ' <span style="background:#ea580c;color:#fff;padding:1px 5px;border-radius:8px;font-size:10px;">COCINA</span>' : '');
+
+        return `
+          <div class="tab-ticket ${claseEstado} ${t.id === activeTicketId ? 'active' : ''}" onclick="seleccionarTicket(${t.id})">
+            🛒 ${t.nombre} (${t.cart.length})${badgeEstado}
+            ${tickets.length > 1 ? `<button class="btn-close-tab" onclick="cerrarTicketTab(${t.id}, event)">×</button>` : ''}
+          </div>
+        `;
+      }).join('');
       const activeT = getActiveTicket();
       document.getElementById('lblActiveTicketName').innerText = activeT ? activeT.nombre : 'Ticket 1';
+      const lblEstado = document.getElementById('lblEstadoCocinaTicket');
+      if (lblEstado) {
+        if (activeT?.estadoCocina === 'listo') {
+          lblEstado.innerHTML = '<span style="background:#16a34a;color:#fff;padding:2px 7px;border-radius:8px;font-size:11px;">Entregado en Cocina · Listo para cobrar</span>';
+        } else if (activeT?.enviadoCocina) {
+          lblEstado.innerHTML = '<span style="background:#ea580c;color:#fff;padding:2px 7px;border-radius:8px;font-size:11px;">Pendiente en Cocina</span>';
+        } else {
+          lblEstado.innerHTML = '';
+        }
+      }
     }
 
     function seleccionarTicket(id) { activeTicketId = id; renderTicketTabs(); renderCart(); focusBarcode(); }
@@ -2193,6 +2336,8 @@
     }
 
     function abrirModalCobro() {
+      if (esUsuarioCocina) return;
+      setBotonesCobroBloqueados(false);
       const t = getActiveTicket();
       if (!t || t.cart.length === 0) return alert("El ticket está vacío.");
       const { total } = calcularTotalesCarrito(t.cart);
@@ -2205,8 +2350,10 @@
       const tieneCocina = obtenerItemsCocinaDeCart(t.cart).length > 0;
       const bloqueCocina = document.getElementById('bloqueCocinaKDS');
       const inputNombre = document.getElementById('cobroNombreApellidoKDS');
+      const selServicio = document.getElementById('cobroServicioKDS');
       if (bloqueCocina) bloqueCocina.style.display = tieneCocina ? 'block' : 'none';
-      if (inputNombre) inputNombre.value = '';
+      if (inputNombre) inputNombre.value = t.clienteCocina || '';
+      if (selServicio && t.tipoServicioCocina) selServicio.value = t.tipoServicioCocina;
 
       const inpEfectivo = document.getElementById('cobroPagaCon');
       inpEfectivo.value = total.toFixed(2);
@@ -2247,6 +2394,119 @@
       document.getElementById('cobroCambio').innerText = `$${cambio.toFixed(2)}`;
     }
 
+    async function guardarPedidoPendienteCocinaF4() {
+      setBotonesCobroBloqueados(false);
+
+      const t = getActiveTicket();
+      if (!t || !Array.isArray(t.cart) || t.cart.length === 0) {
+        alert("El ticket está vacío.");
+        return;
+      }
+
+      const itemsCocina = obtenerItemsCocinaDeCart(t.cart);
+      const inputNombre = document.getElementById('cobroNombreApellidoKDS');
+      const nombreCliente = (inputNombre?.value || '').trim();
+      const tipoServicio = document.getElementById('cobroServicioKDS')?.value || 'llevar';
+
+      if (!nombreCliente) {
+        alert("Escribe el Nombre y Apellido del cliente antes de presionar F4.");
+        inputNombre?.focus();
+        return;
+      }
+
+      setBotonesCobroBloqueados(true);
+
+      try {
+        const { itemsAplicados } = calcularTotalesCarrito(t.cart);
+        const listaCocina = Array.isArray(itemsCocina) ? itemsCocina : [];
+        const kdsId = t.kdsId || `KDS-PEND-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+
+        t.nombre = nombreCliente;
+        t.clienteCocina = nombreCliente;
+        t.tipoServicioCocina = tipoServicio;
+        t.kdsId = kdsId;
+        t.enviadoCocina = true;
+        t.estadoCocina = t.estadoCocina || 'pendiente';
+        t.pagado = false;
+        t.cart = Array.isArray(itemsAplicados) ? itemsAplicados : t.cart;
+
+        let sincronizadoNube = false;
+
+        if (!t.enviadoCocinaPreviamente && listaCocina.length > 0) {
+          const comandaPendiente = {
+            id: kdsId,
+            folio: `PEND-${kdsId.slice(-6)}`,
+            clienteNombre: nombreCliente,
+            tipoServicio,
+            caja: cajaActualSeleccionada,
+            cajero: usuarioActual ? usuarioActual.nombre : 'FRANCISCO REYES',
+            fecha: obtenerFechaHoraLocalISO(),
+            timestamp: Date.now(),
+            estado: 'pendiente_pago',
+            pagado: false,
+            pendientePago: true,
+            items: listaCocina.map(i => ({
+              codigo: obtenerPrimerCodigo(i?.codigo || ''),
+              descripcion: i?.descripcion || 'Producto Cocina',
+              cantidad: Number(i?.cantidad || 1),
+              unidad: i?.unidad || 'PZA',
+              departamento: i?.departamento || 'Cocina'
+            }))
+          };
+
+          t.enviadoCocinaPreviamente = true;
+          kdsIdsConocidos.add(kdsId);
+          ordenesCocinaKDS = [...ordenesCocinaKDS.filter(o => o.id !== kdsId), comandaPendiente]
+            .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+          guardarOrdenesCocinaLocal();
+          renderKDSOrders();
+
+          if (window.db && window.setDoc && window.doc) {
+            const writePromise = window.setDoc(
+              window.doc(window.db, "kitchen_orders", kdsId),
+              comandaPendiente
+            );
+            const timeoutPromise = new Promise((_, reject) =>
+              setTimeout(() => reject(new Error("Timeout Firestore")), 4000)
+            );
+            try {
+              await Promise.race([writePromise, timeoutPromise]);
+              sincronizadoNube = true;
+            } catch (err) {
+              console.warn("Pendiente cocina quedó en local:", err);
+            }
+          }
+        }
+
+        const nuevoId = Date.now() + Math.floor(Math.random() * 1000);
+        tickets.push({
+          id: nuevoId,
+          nombre: `Ticket ${tickets.length + 1}`,
+          cart: [],
+          descuento: 0,
+          tipoDescuento: 'porcentaje',
+          selectedIndex: -1
+        });
+        activeTicketId = nuevoId;
+
+        guardarTicketsEnMemoria();
+        renderTicketTabs();
+        renderCart();
+        cerrarModalCobro();
+        mostrarConfirmacionVisual(
+          sincronizadoNube
+            ? `Pedido de ${nombreCliente} enviado a cocina (Pendiente de cobro)`
+            : `Pedido de ${nombreCliente} guardado local; revisa conexión/Firestore`,
+          sincronizadoNube ? 'ok' : 'warn'
+        );
+      } catch (err) {
+        console.error("Error en F4:", err);
+        alert("No se pudo guardar el pendiente: " + (err?.message || err));
+      } finally {
+        setBotonesCobroBloqueados(false);
+      }
+    }
+
     async function ejecutarCobroInteligente(imprimir) {
       if (cobroEnProceso) return;
       const t = getActiveTicket();
@@ -2264,8 +2524,8 @@
       let nombreClienteKDS = '';
       let servicioKDS = 'local';
       if (itemsCocina.length > 0) {
-        nombreClienteKDS = (document.getElementById('cobroNombreApellidoKDS')?.value || '').trim();
-        servicioKDS = document.getElementById('cobroServicioKDS')?.value || 'local';
+        nombreClienteKDS = (document.getElementById('cobroNombreApellidoKDS')?.value || t.clienteCocina || '').trim();
+        servicioKDS = document.getElementById('cobroServicioKDS')?.value || t.tipoServicioCocina || 'local';
         if (!nombreClienteKDS) {
           alert("Ingrese el Nombre y Apellido del cliente para la orden de Cocina.");
           document.getElementById('cobroNombreApellidoKDS')?.focus();
@@ -2274,74 +2534,91 @@
       }
 
       setBotonesCobroBloqueados(true);
-      const cambio = metodoPago === 'efectivo' ? Math.max(0, pagaCon - total) : 0;
-      const folio = generarSiguienteFolioCorrelativo();
-
-      const venta = {
-        folio,
-        fecha: obtenerFechaHoraLocalISO(),
-        cajero: usuarioActual ? usuarioActual.nombre : 'FRANCISCO REYES',
-        caja: cajaActualSeleccionada,
-        metodoPago,
-        pagaCon,
-        cambio,
-        total,
-        estado: 'valido',
-        clienteCocina: nombreClienteKDS || null,
-        tipoServicioCocina: itemsCocina.length > 0 ? servicioKDS : null,
-        items: itemsAplicados.map(i => ({
-          codigo: obtenerPrimerCodigo(i.codigo),
-          descripcion: i.descripcion,
-          departamento: i.departamento || 'Abarrotes',
-          unidad: i.unidad || 'PZA',
-          tipo: i.tipo || 'unidad',
-          cantidad: i.cantidad,
-          costo: i.costo || 0,
-          precio: i.precio || 0,
-          precioAplicado: i.precioAplicado !== undefined ? i.precioAplicado : i.precio,
-          importe: calcularImporteItem(i)
-        }))
-      };
-
-      historialVentas.unshift(venta);
       try {
-        localStorage.setItem('pos_historial_ventas_fuentes', JSON.stringify(historialVentas));
-      } catch (e) {
-        limpiarMemoriaPOS({ silencioso: true, conservarRecientes: 40 });
-      }
+        const cambio = metodoPago === 'efectivo' ? Math.max(0, pagaCon - total) : 0;
+        const folio = generarSiguienteFolioCorrelativo();
 
-      const turnoKey = `pos_turno_fuentes_${cajaActualSeleccionada.replace(/\s+/g, '_')}`;
-      const turnoActual = JSON.parse(localStorage.getItem(turnoKey) || 'null');
-      if (turnoActual && turnoActual.activo) {
-        turnoActual.ventasTurno = turnoActual.ventasTurno || [];
-        turnoActual.ventasTurno.push(venta);
-        localStorage.setItem(turnoKey, JSON.stringify(turnoActual));
-      }
+        const venta = {
+          folio,
+          fecha: obtenerFechaHoraLocalISO(),
+          cajero: usuarioActual ? usuarioActual.nombre : 'FRANCISCO REYES',
+          caja: cajaActualSeleccionada,
+          metodoPago,
+          pagaCon,
+          cambio,
+          total,
+          estado: 'valido',
+          clienteCocina: nombreClienteKDS || null,
+          tipoServicioCocina: itemsCocina.length > 0 ? servicioKDS : null,
+          items: itemsAplicados.map(i => ({
+            codigo: obtenerPrimerCodigo(i.codigo),
+            descripcion: i.descripcion,
+            departamento: i.departamento || 'Abarrotes',
+            unidad: i.unidad || 'PZA',
+            tipo: i.tipo || 'unidad',
+            cantidad: i.cantidad,
+            costo: i.costo || 0,
+            precio: i.precio || 0,
+            precioAplicado: i.precioAplicado !== undefined ? i.precioAplicado : i.precio,
+            importe: calcularImporteItem(i)
+          }))
+        };
 
-      if (window.db && window.setDoc && window.doc) {
+        historialVentas.unshift(venta);
         try {
-          await window.setDoc(window.doc(window.db, "ventas", folio), venta);
-        } catch (err) {
-          console.warn("Venta guardada en local, pendiente nube:", err);
+          localStorage.setItem('pos_historial_ventas_fuentes', JSON.stringify(historialVentas));
+        } catch (e) {
+          limpiarMemoriaPOS({ silencioso: true, conservarRecientes: 40 });
         }
-      }
 
-      if (itemsCocina.length > 0) {
-        await enviarOrdenACocinaKDS(venta, nombreClienteKDS, servicioKDS);
-      }
+        const turnoKey = `pos_turno_fuentes_${cajaActualSeleccionada.replace(/\s+/g, '_')}`;
+        const turnoActual = JSON.parse(localStorage.getItem(turnoKey) || 'null');
+        if (turnoActual && turnoActual.activo) {
+          turnoActual.ventasTurno = turnoActual.ventasTurno || [];
+          turnoActual.ventasTurno.push(venta);
+          localStorage.setItem(turnoKey, JSON.stringify(turnoActual));
+        }
 
-      if (imprimir) {
-        imprimirTicketVenta(venta);
-      }
+        if (window.db && window.setDoc && window.doc) {
+          try {
+            await window.setDoc(window.doc(window.db, "ventas", folio), venta);
+          } catch (err) {
+            console.warn("Venta guardada en local, pendiente nube:", err);
+          }
+        }
 
-      t.cart = [];
-      t.selectedIndex = -1;
-      guardarTicketsEnMemoria();
-      renderTicketTabs();
-      renderCart();
-      actualizarIndicadorMemoriaPOS();
-      cerrarModalCobro();
-      mostrarConfirmacionVisual(`Cobro completado (${folio})`);
+        if (itemsCocina.length > 0 && !t.enviadoCocina && !t.kdsId) {
+          await enviarOrdenACocinaKDS(venta, nombreClienteKDS, servicioKDS);
+        } else if (t.kdsId && window.db && window.setDoc && window.doc) {
+          window.setDoc(
+            window.doc(window.db, "kitchen_orders", t.kdsId),
+            { pagado: true, pendientePago: false, folio: venta.folio },
+            { merge: true }
+          ).catch(() => {});
+        }
+
+        if (imprimir) {
+          imprimirTicketVenta(venta);
+        }
+
+        t.cart = [];
+        t.selectedIndex = -1;
+        t.enviadoCocina = false;
+        t.enviadoCocinaPreviamente = false;
+        t.estadoCocina = null;
+        t.kdsId = null;
+        t.clienteCocina = null;
+        t.tipoServicioCocina = null;
+        t.pagado = true;
+        guardarTicketsEnMemoria();
+        renderTicketTabs();
+        renderCart();
+        actualizarIndicadorMemoriaPOS();
+        cerrarModalCobro();
+        mostrarConfirmacionVisual(`Cobro completado (${folio})`);
+      } finally {
+        setBotonesCobroBloqueados(false);
+      }
     }
 
     function imprimirTicketVenta(venta) {
@@ -2416,6 +2693,11 @@
           if (!cobroEnProceso) ejecutarCobroInteligente(false);
           return;
         }
+        if (e.key === 'F4') {
+          e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+          guardarPedidoPendienteCocinaF4();
+          return;
+        }
         if (e.key === 'Escape') {
           e.preventDefault(); e.stopPropagation();
           cerrarModalCobro();
@@ -2453,6 +2735,7 @@
         if (e.key === 'Delete' || e.key === 'Supr') { e.preventDefault(); if (t.selectedIndex >= 0) eliminarItem(t.selectedIndex); return; }
       }
 
+      if (esUsuarioCocina) return;
       if (e.key === 'F1' && !modalCobro) { e.preventDefault(); switchNav('posView'); }
       if (e.key === 'F3') { e.preventDefault(); switchNav('productsView'); }
       if (e.key === 'F5') { e.preventDefault(); abrirModalNuevoTicket(); }
@@ -2461,11 +2744,25 @@
     }, true);
 
     function abrirBuscadorModal() {
+      if (esUsuarioCocina) return;
       document.getElementById('buscadorModal').classList.add('active');
       const input = document.getElementById('searchBuscadorInput');
-      input.value = ''; input.focus(); filtrarBuscadorModal();
+      input.setAttribute('name', 'pos_search_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+      input.value = '';
+      buscadorResultados = [];
+      buscadorSelectedIndex = 0;
+      document.getElementById('buscadorModalTableBody').innerHTML = '';
+      input.focus();
+      filtrarBuscadorModal();
     }
-    function cerrarBuscadorModal() { document.getElementById('buscadorModal').classList.remove('active'); focusBarcode(); }
+    function cerrarBuscadorModal() {
+      const input = document.getElementById('searchBuscadorInput');
+      if (input) input.value = '';
+      buscadorResultados = [];
+      document.getElementById('buscadorModalTableBody').innerHTML = '';
+      document.getElementById('buscadorModal').classList.remove('active');
+      focusBarcode();
+    }
     function filtrarBuscadorModal() {
       const q = document.getElementById('searchBuscadorInput').value.toLowerCase();
       const qLimpio = normalizarCodigo(q);
@@ -2522,16 +2819,17 @@
       };
 
       if (codigoEdicionAnterior && codigoEdicionAnterior !== primerCodigo) {
-        productos = productos.filter(p => !productoCoincideConCodigo(p, codigoEdicionAnterior));
+        productosCacheCompleta = productosCacheCompleta.filter(p => !productoCoincideConCodigo(p, codigoEdicionAnterior));
         if (window.db && window.deleteDoc && window.doc) {
           await window.deleteDoc(window.doc(window.db, "productos", codigoEdicionAnterior));
         }
       }
 
-      const idx = productos.findIndex(p => productoCoincideConCodigo(p, primerCodigo));
-      if (idx > -1) productos[idx] = nuevo; else productos.push(nuevo);
+      const idx = productosCacheCompleta.findIndex(p => productoCoincideConCodigo(p, primerCodigo));
+      if (idx > -1) productosCacheCompleta[idx] = nuevo; else productosCacheCompleta.push(nuevo);
 
-      localStorage.setItem('pos_productos_cache_fuentes', JSON.stringify(productos));
+      localStorage.setItem('pos_productos_cache_fuentes', JSON.stringify(productosCacheCompleta));
+      aplicarFiltroCatalogoPorUsuario();
       if (window.db && window.setDoc && window.doc) {
         await window.setDoc(window.doc(window.db, "productos", primerCodigo), nuevo);
       }
@@ -2543,7 +2841,7 @@
     }
 
     function editarProducto(codigo) {
-      const p = productos.find(prod => productoCoincideConCodigo(prod, codigo));
+      const p = productosCacheCompleta.find(prod => productoCoincideConCodigo(prod, codigo));
       if (!p) return;
 
       codigoEdicionAnterior = p.codigo.split(',')[0].trim();
@@ -2564,8 +2862,9 @@
     async function borrarProd(cod) {
       const primerCodigo = cod.split(',')[0].trim();
       if (confirm(`¿Eliminar producto con código(s) ${cod}?`)) {
-        productos = productos.filter(p => !productoCoincideConCodigo(p, primerCodigo));
-        localStorage.setItem('pos_productos_cache_fuentes', JSON.stringify(productos));
+        productosCacheCompleta = productosCacheCompleta.filter(p => !productoCoincideConCodigo(p, primerCodigo));
+        localStorage.setItem('pos_productos_cache_fuentes', JSON.stringify(productosCacheCompleta));
+        aplicarFiltroCatalogoPorUsuario();
         if (window.db && window.deleteDoc && window.doc) await window.deleteDoc(window.doc(window.db, "productos", primerCodigo));
         renderTablaCatalogo();
         mostrarConfirmacionVisual("Producto eliminado", "info");
@@ -2880,11 +3179,11 @@
             unidad: r.unidad || 'PZA',
             existencia: Number(r.existencia || 0)
           };
-          const idx = productos.findIndex(p => obtenerPrimerCodigo(p.codigo) === obtenerPrimerCodigo(prod.codigo));
-          if (idx > -1) productos[idx] = prod; else productos.push(prod);
+          const idx = productosCacheCompleta.findIndex(p => obtenerPrimerCodigo(p.codigo) === obtenerPrimerCodigo(prod.codigo));
+          if (idx > -1) productosCacheCompleta[idx] = prod; else productosCacheCompleta.push(prod);
         });
-        localStorage.setItem('pos_productos_cache_fuentes', JSON.stringify(productos));
-        renderTablaCatalogo();
+        localStorage.setItem('pos_productos_cache_fuentes', JSON.stringify(productosCacheCompleta));
+        aplicarFiltroCatalogoPorUsuario();
         mostrarConfirmacionVisual(`Importados ${rows.length} registros`);
       };
       reader.readAsArrayBuffer(file);
