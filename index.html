@@ -1869,6 +1869,38 @@
       }
     }
 
+    async function cargarUsuariosDesdeFirebase() {
+      if (!window.db || !window.getDocs || !window.collection) return;
+      try {
+        const usersSnap = await window.getDocs(window.collection(window.db, "usuarios"));
+        let loadedUsers = [];
+        usersSnap.forEach(docSnap => {
+          if (docSnap.data()) loadedUsers.push(docSnap.data());
+        });
+
+        if (loadedUsers.length > 0) {
+          const adminIndex = loadedUsers.findIndex(u => u.id === "francisco_reyes" || u.nombre === "FRANCISCO REYES");
+          if (adminIndex > -1) {
+            loadedUsers[adminIndex].pass = "1234";
+            loadedUsers[adminIndex].rol = "admin";
+            loadedUsers[adminIndex].permisos = { ventas:true, productos:true, historial:true, corte:true, reportes:true, usuarios:true, config:true };
+          } else {
+            loadedUsers.push(usuarios[0]);
+          }
+
+          if (!loadedUsers.some(u => esCajeroCocina(u))) {
+            loadedUsers.push(usuarios[1]);
+          }
+
+          usuarios = loadedUsers;
+          renderLoginUsers();
+          renderTablaUsuarios();
+        }
+      } catch (err) {
+        console.warn("No se pudieron cargar los usuarios de Firestore:", err);
+      }
+    }
+
     async function sincronizarDatosCargaUnica(mostrarAvisoManual = false) {
       const btnSync = document.getElementById('btnSincronizarProd');
       if (btnSync) btnSync.disabled = true;
@@ -1899,25 +1931,7 @@
           aplicarFiltroCatalogoPorUsuario();
         }
 
-        const usersSnap = await window.getDocs(window.collection(window.db, "usuarios"));
-        let loadedUsers = [];
-        usersSnap.forEach(docSnap => { if (docSnap.data()) loadedUsers.push(docSnap.data()); });
-        if (loadedUsers.length > 0) {
-          let adminIndex = loadedUsers.findIndex(u => u.id === "francisco_reyes" || u.nombre === "FRANCISCO REYES");
-          if (adminIndex > -1) {
-            loadedUsers[adminIndex].pass = "1234";
-            loadedUsers[adminIndex].rol = "admin";
-            loadedUsers[adminIndex].permisos = {ventas:true, productos:true, historial:true, corte:true, reportes:true, usuarios:true, config:true};
-          } else {
-            loadedUsers.push(usuarios[0]);
-          }
-          if (!loadedUsers.some(u => esCajeroCocina(u))) {
-            loadedUsers.push(usuarios[1]);
-          }
-          usuarios = loadedUsers;
-          renderLoginUsers();
-          renderTablaUsuarios();
-        }
+        await cargarUsuariosDesdeFirebase();
 
         if (mostrarAvisoManual) {
           const msg = nuevosDetectados > 0
@@ -1958,6 +1972,7 @@
       const checkFirebase = setInterval(() => {
         if (window.db && window.getDocs && window.collection && window.doc && window.getDoc) {
           clearInterval(checkFirebase);
+          cargarUsuariosDesdeFirebase();
           iniciarEscuchaTiempoRealCocina();
         }
       }, 200);
@@ -2000,24 +2015,10 @@
       iniciarEscuchaTiempoRealCocina();
 
       if (esUsuarioCocina) {
-        if (productosCacheCompleta.length > 0) {
-          aplicarFiltroCatalogoPorUsuario();
-        } else if (window.db && window.getDocs && window.collection) {
-          try {
-            const prodsSnap = await window.getDocs(window.collection(window.db, "productos"));
-            const loadedProds = [];
-            prodsSnap.forEach(docSnap => { if (docSnap.data()) loadedProds.push(docSnap.data()); });
-            if (loadedProds.length > 0) {
-              productosCacheCompleta = loadedProds;
-              localStorage.setItem('pos_productos_cache_fuentes', JSON.stringify(productosCacheCompleta));
-            }
-          } catch (_) {}
-          aplicarFiltroCatalogoPorUsuario();
-        }
         toggleModoSoloCocina(true);
         switchNav('kdsView');
         refrescarOrdenesCocinaSinRecargar(false);
-        mostrarConfirmacionVisual(`COCINA activa (${productos.length} productos de Cocina)`);
+        mostrarConfirmacionVisual("COCINA activa — recibiendo órdenes en vivo");
         return;
       }
 
@@ -3191,3 +3192,4 @@
   </script>
 </body>
 </html>
+```[cite: 2]
